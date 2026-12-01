@@ -76,43 +76,49 @@
   --font-sans: "Plus Jakarta Sans", sans-serif;
 }
 
+@theme inline {
+  --color-deep: var(--deep);
+}
+
 :root {
-  --radius: 0.45rem;
-  --background: oklch(0.972 0.017 78);
-  --foreground: oklch(0.17 0.025 267);
-  --card: oklch(0.995 0.004 82);
-  --card-foreground: oklch(0.17 0.025 267);
-  --popover: oklch(0.995 0.004 82);
-  --popover-foreground: oklch(0.17 0.025 267);
-  --primary: oklch(0.16 0.018 267);
-  --primary-foreground: oklch(0.99 0.004 82);
-  --secondary: oklch(0.949 0.022 78);
-  --secondary-foreground: oklch(0.2 0.022 267);
-  --muted: oklch(0.949 0.022 78);
-  --muted-foreground: oklch(0.49 0.019 267);
-  --accent: oklch(0.75 0.19 58);
+  --radius: 0.6rem;
+  --background: oklch(0.145 0.016 267);
+  --foreground: oklch(0.97 0.01 78);
+  --card: oklch(0.19 0.02 267);
+  --card-foreground: oklch(0.97 0.01 78);
+  --popover: oklch(0.2 0.02 267);
+  --popover-foreground: oklch(0.97 0.01 78);
+  --primary: oklch(0.79 0.17 68);
+  --primary-foreground: oklch(0.16 0.018 267);
+  --secondary: oklch(0.24 0.02 267);
+  --secondary-foreground: oklch(0.97 0.01 78);
+  --muted: oklch(0.24 0.02 267);
+  --muted-foreground: oklch(0.72 0.02 78);
+  --accent: oklch(0.77 0.18 62);
   --accent-foreground: oklch(0.16 0.018 267);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.88 0.018 76);
-  --input: oklch(0.88 0.018 76);
-  --ring: oklch(0.75 0.19 58);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.77 0.18 62);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.995 0.004 82);
-  --sidebar-foreground: oklch(0.17 0.025 267);
-  --sidebar-primary: oklch(0.16 0.018 267);
-  --sidebar-primary-foreground: oklch(0.99 0.004 82);
-  --sidebar-accent: oklch(0.949 0.022 78);
-  --sidebar-accent-foreground: oklch(0.2 0.022 267);
-  --sidebar-border: oklch(0.88 0.018 76);
-  --sidebar-ring: oklch(0.75 0.19 58);
-  --surface-warm: oklch(0.956 0.026 77);
-  --accent-soft: oklch(0.91 0.065 71);
-  --ink-soft: oklch(0.34 0.022 267);
+  --sidebar: oklch(0.19 0.02 267);
+  --sidebar-foreground: oklch(0.97 0.01 78);
+  --sidebar-primary: oklch(0.79 0.17 68);
+  --sidebar-primary-foreground: oklch(0.16 0.018 267);
+  --sidebar-accent: oklch(0.24 0.02 267);
+  --sidebar-accent-foreground: oklch(0.97 0.01 78);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.77 0.18 62);
+  --surface-warm: oklch(0.175 0.02 267);
+  --accent-soft: oklch(0.3 0.07 62);
+  --ink-soft: oklch(0.84 0.015 78);
+  --deep: oklch(0.105 0.014 267);
+  color-scheme: dark;
 }
 
 .dark {
@@ -166,7 +172,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
 
@@ -216,7 +221,7 @@ html {
   position: absolute;
   inset: -1rem;                      /* hides blur edges */
   background: url("/hero-bg.png") 100% 55% / cover no-repeat;
-  filter: blur(3px) saturate(1.05);
+  filter: blur(3px) saturate(1.05) brightness(0.72);
 }
 
 .hero-bg::after {
@@ -227,8 +232,9 @@ html {
     var(--background) 0%,
     var(--background) 22%,
     color-mix(in oklab, var(--background) 78%, transparent) 36%,
-    color-mix(in oklab, var(--background) 25%, transparent) 56%,
-    transparent 74%);
+    color-mix(in oklab, var(--background) 30%, transparent) 56%,
+    color-mix(in oklab, var(--background) 8%, transparent) 78%),
+    linear-gradient(180deg, transparent 70%, var(--background) 100%);
 }
 
 /* big soft translucent circle behind the portrait (3 layers: blob, ::before, ::after) */
@@ -241,8 +247,8 @@ html {
   height: 28rem;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%,
-    color-mix(in oklab, #fff 35%, transparent),
-    color-mix(in oklab, var(--foreground) 12%, transparent));
+    color-mix(in oklab, #fff 12%, transparent),
+    color-mix(in oklab, #fff 3%, transparent));
   filter: blur(2px);
 }
 
@@ -256,8 +262,8 @@ html {
   height: 78%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%,
-    color-mix(in oklab, #fff 22%, transparent),
-    color-mix(in oklab, #fff 6%, transparent));
+    color-mix(in oklab, #fff 8%, transparent),
+    color-mix(in oklab, #fff 2%, transparent));
 }
 
 /* layer 3: inner circle (glass look) */
@@ -270,9 +276,9 @@ html {
   height: 56%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%,
-    color-mix(in oklab, #fff 38%, transparent),
-    color-mix(in oklab, #fff 10%, transparent));
-  box-shadow: inset 0 0 2rem color-mix(in oklab, #fff 25%, transparent);
+    color-mix(in oklab, #fff 14%, transparent),
+    color-mix(in oklab, #fff 3%, transparent));
+  box-shadow: inset 0 0 2rem color-mix(in oklab, #fff 8%, transparent);
 }
 
 /* dark charcoal wedge in the bottom-right corner */
@@ -300,7 +306,7 @@ html {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--primary);
+  background: var(--deep);
   clip-path: polygon(38% 100%, 100% 6%, 100% 100%);
 }
 
@@ -377,7 +383,7 @@ html {
   object-position: bottom right;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2%);
   mask-image: linear-gradient(to right, transparent 0, #000 2%);
-  filter: drop-shadow(0 1rem 2rem color-mix(in oklab, var(--foreground) 14%, transparent));
+  filter: drop-shadow(0 1.2rem 2.2rem rgb(0 0 0 / 0.5));
 }
 
 .hero-stat + .hero-stat {
@@ -434,22 +440,21 @@ html {
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: 0 0.75rem 2.25rem -1.5rem color-mix(in oklab, var(--foreground) 25%, transparent);
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  transition: box-shadow 260ms ease, border-color 260ms ease;
 }
 
 .project-card:hover,
 .service-card:hover,
 .credential-card:hover {
   border-color: color-mix(in oklab, var(--accent) 54%, var(--border));
-  box-shadow: 0 1.1rem 2.4rem -1.4rem color-mix(in oklab, var(--foreground) 32%, transparent);
-  transform: translateY(-3px);
+  box-shadow: 0 1.6rem 3rem -1.6rem color-mix(in oklab, var(--accent) 45%, transparent);
 }
 
 .contact-panel {
   background:
     radial-gradient(ellipse at top right, color-mix(in oklab, var(--accent) 17%, transparent), transparent 28rem),
-    var(--primary);
-  color: var(--primary-foreground);
+    var(--deep);
+  color: var(--foreground);
 }
 
 .timeline-rail::before {
@@ -462,6 +467,18 @@ html {
   content: "";
 }
 
+.timeline-progress {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.75rem;
+  left: 0.35rem;
+  width: 2px;
+  margin-left: -0.5px;
+  transform-origin: top;
+  background: linear-gradient(180deg, var(--accent), #F7A81B);
+  border-radius: 2px;
+}
+
 .status-pulse {
   animation: status-pulse 1.8s ease-in-out infinite;
 }
@@ -470,6 +487,314 @@ html {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, oklch(0.69 0.18 145) 38%, transparent); }
   50% { box-shadow: 0 0 0 0.3rem transparent; }
 }
+
+/* ============================ RICH EXPERIENCE ============================ */
+
+.eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* scroll progress bar */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  height: 3px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #FFD24D, #F7A81B 55%, #F59E0B);
+  pointer-events: none;
+}
+
+/* soft glow that follows the cursor */
+.cursor-glow {
+  position: fixed;
+  top: -14rem;
+  left: -14rem;
+  z-index: 4;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 13%, transparent), transparent 65%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* navbar condenses on scroll */
+.portfolio-nav {
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+.portfolio-nav.is-scrolled {
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  box-shadow: 0 0.6rem 2rem -1.4rem color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+
+/* heading word reveal */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.word-inner { display: inline-block; will-change: transform; }
+
+/* tech marquee */
+.tech-strip {
+  background: color-mix(in oklab, var(--card) 70%, var(--background));
+  padding-block: 0.9rem;
+}
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee-group { display: flex; flex-shrink: 0; }
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 1.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* spotlight card: highlight follows the mouse */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--accent) 20%, transparent), transparent 62%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+/* icon tile */
+.icon-tile {
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 300ms ease;
+}
+.group:hover .icon-tile {
+  transform: rotate(-8deg) scale(1.1);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* skill chips and fact pills */
+.skill-chip-hover {
+  transition: transform 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+}
+.skill-chip-hover:hover {
+  transform: translateY(-2px);
+  color: var(--foreground);
+  border-color: var(--accent);
+  box-shadow: 0 0.5rem 1rem -0.6rem color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.fact-pill { transition: transform 220ms ease; }
+.fact-pill:hover { transform: translateY(-2px) scale(1.03); }
+
+/* impact numbers band */
+.impact-glow {
+  position: absolute;
+  inset: auto -10% -60% auto;
+  width: 40rem;
+  height: 40rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 30%, transparent), transparent 65%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+.impact-cell { transition: background-color 300ms ease; }
+.impact-cell:hover { background: color-mix(in oklab, var(--primary) 85%, var(--accent)); }
+
+/* project card visual header */
+.project-visual {
+  position: relative;
+  display: flex;
+  height: 7.5rem;
+  align-items: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 1rem 1.25rem;
+  background:
+    radial-gradient(circle at 20% 120%, color-mix(in oklab, var(--accent) 40%, transparent), transparent 62%),
+    linear-gradient(135deg, var(--accent-soft), color-mix(in oklab, var(--card) 85%, var(--accent-soft)));
+  border-bottom: 1px solid var(--border);
+}
+.project-visual-icon {
+  position: absolute;
+  bottom: -1.2rem;
+  left: 1.1rem;
+  width: 6rem;
+  height: 6rem;
+  stroke-width: 1.2;
+  color: var(--accent);
+  opacity: 0.4;
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 300ms ease;
+}
+.project-card:hover .project-visual-icon { transform: translateY(-0.4rem) rotate(-6deg) scale(1.1); opacity: 0.8; }
+.project-index {
+  position: absolute;
+  top: 0.9rem;
+  left: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
+/* shine sweep on the research card */
+.sheen-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, color-mix(in oklab, #fff 10%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 900ms ease;
+  pointer-events: none;
+}
+.sheen-card:hover::after { transform: translateX(120%); }
+
+/* contact */
+.contact-orb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+.contact-orb-a {
+  top: -8rem;
+  right: -6rem;
+  width: 26rem;
+  height: 26rem;
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+}
+.contact-orb-b {
+  bottom: -10rem;
+  left: -8rem;
+  width: 24rem;
+  height: 24rem;
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--foreground);
+  transition: color 200ms ease, transform 200ms ease;
+}
+.contact-link:hover { color: var(--accent); transform: translateX(4px); }
+.contact-form { transition: box-shadow 400ms ease; }
+.contact-form:focus-within {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent),
+    0 2rem 4rem -1.5rem color-mix(in oklab, var(--accent) 50%, transparent);
+}
+
+/* ============================ DARK PREMIUM ============================ */
+
+.portfolio-page {
+  background:
+    radial-gradient(60rem 36rem at 85% -5%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%),
+    var(--background);
+}
+
+.section-tone {
+  background: linear-gradient(180deg, var(--background), var(--surface-warm) 55%, var(--background));
+}
+
+.bento-tile {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg,
+    color-mix(in oklab, var(--card) 88%, transparent),
+    color-mix(in oklab, var(--card) 52%, transparent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1.6rem 3rem -2rem rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(14px);
+  transition: border-color 280ms ease, box-shadow 280ms ease;
+}
+.bento-tile:hover {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2rem 3.4rem -2rem color-mix(in oklab, var(--accent) 38%, transparent);
+}
+.bento-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.bento-stat {
+  font-size: clamp(1.75rem, 4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #FFD24D, #F59E0B);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.project-card,
+.service-card,
+.credential-card {
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg,
+    color-mix(in oklab, var(--card) 88%, transparent),
+    color-mix(in oklab, var(--card) 55%, transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1.4rem 2.6rem -2rem rgb(0 0 0 / 0.7);
+}
+.credential-card { border-radius: 1.1rem; }
+.fact-pill, .skill-chip { background: color-mix(in oklab, var(--card) 70%, transparent); }
+.fact-pill { border: 1px solid var(--border); }
+.exp-card { background: transparent; }
+
+/* nicer focus ring across the site */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) { .cursor-glow { display: none; } }
 
 /* ============================== RESPONSIVE ============================== */
 
@@ -501,4 +826,6 @@ html {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .marquee-track { animation: none; }
+  .cursor-glow { display: none; }
 }

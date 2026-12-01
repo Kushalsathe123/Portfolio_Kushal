@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import {
   ArrowDown,
+  ArrowUp,
   ArrowRight,
   ArrowUpRight,
   Award,
@@ -31,6 +33,22 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  AnimatedWords,
+  CursorGlow,
+  Counter,
+  EASE,
+  Magnetic,
+  Marquee,
+  Reveal,
+  ScrollProgress,
+  SmoothScroll,
+  Stagger,
+  StaggerItem,
+  TiltCard,
+  scrollToTop,
+  useTimelineProgress,
+} from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -226,8 +244,12 @@ export function PortfolioPage() {
 
   return (
     <main className="portfolio-page min-h-screen">
+      <SmoothScroll />
+      <ScrollProgress />
+      <CursorGlow />
       <Navbar activeSection={activeSection} menuOpen={mobileMenuOpen} onMenuToggle={() => setMobileMenuOpen((open) => !open)} onNavigate={() => setMobileMenuOpen(false)} />
       <Hero onResumeClick={handleResumeClick} />
+      <TechMarquee />
       <About />
       <Services />
       <Projects activeFilter={projectFilter} filteredProjects={filteredProjects} onFilterChange={handleProjectFilter} />
@@ -257,9 +279,13 @@ function Navbar({
   onMenuToggle: () => void;
   onNavigate: () => void;
 }) {
+  const { scrollY } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  useMotionValueEvent(scrollY, "change", (value) => setScrolled(value > 24));
+
   return (
-    <header className="portfolio-nav sticky top-0 z-50 border-b border-border/70">
-      <div className="portfolio-wrap relative flex min-h-18 items-center justify-between gap-4 py-3">
+    <header className={`portfolio-nav sticky top-0 z-50 border-b border-border/70 ${scrolled ? "is-scrolled" : ""}`}>
+      <div className={`portfolio-wrap relative flex min-h-16 items-center justify-between gap-4 transition-[padding] duration-300 ${scrolled ? "py-1.5" : "py-3"}`}>
         <Link to="/" hash="home" onClick={onNavigate} className="flex shrink-0 items-center gap-3 text-foreground" aria-label="Kushal Sathe home">
           <span className="text-3xl font-extrabold leading-none"><span>K</span><span className="text-accent">S</span></span>
           <span className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
@@ -274,17 +300,28 @@ function Navbar({
               hash={item.id}
               onClick={onNavigate}
               aria-current={activeSection === item.id ? "page" : undefined}
-              className={`relative py-2 text-sm transition-colors hover:text-accent ${activeSection === item.id ? "font-bold text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-accent" : "text-muted-foreground"}`}
+              className={`relative py-2 text-sm transition-colors hover:text-accent ${activeSection === item.id ? "font-bold text-foreground" : "text-muted-foreground"}`}
             >
               {item.label}
+              {activeSection === item.id && (
+                <motion.span
+                  layoutId="nav-underline"
+                  className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-accent"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline" className="hidden rounded-full border-accent px-5 text-foreground hover:bg-accent hover:text-accent-foreground xl:inline-flex">
-            <Link to="/" hash="contact">Let&apos;s Talk <ArrowRight aria-hidden="true" /></Link>
-          </Button>
+          <div className="hidden xl:block">
+            <Magnetic strength={0.25}>
+              <Button asChild variant="outline" className="rounded-full border-accent px-5 text-foreground hover:bg-accent hover:text-accent-foreground">
+                <Link to="/" hash="contact">Let&apos;s Talk <ArrowRight aria-hidden="true" /></Link>
+              </Button>
+            </Magnetic>
+          </div>
           <Button
             variant="ghost"
             size="icon"
@@ -298,24 +335,35 @@ function Navbar({
           </Button>
         </div>
 
-        {menuOpen && (
-          <nav id="mobile-navigation" className="absolute inset-x-0 top-full border-b border-border bg-background px-4 py-4 shadow-lg xl:hidden" aria-label="Mobile navigation">
-            <div className="grid gap-1">
-              {navigation.map((item) => (
-                <Link
-                  key={item.id}
-                  to="/"
-                  hash={item.id}
-                  onClick={onNavigate}
-                  aria-current={activeSection === item.id ? "page" : undefined}
-                  className={`rounded-sm px-3 py-2.5 text-sm ${activeSection === item.id ? "bg-accent-soft font-bold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </nav>
-        )}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-navigation"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              className="absolute inset-x-0 top-full border-b border-border bg-background px-4 py-4 shadow-lg xl:hidden"
+              aria-label="Mobile navigation"
+            >
+              <div className="grid gap-1">
+                {navigation.map((item, index) => (
+                  <motion.div key={item.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * index, duration: 0.3, ease: EASE }}>
+                    <Link
+                      to="/"
+                      hash={item.id}
+                      onClick={onNavigate}
+                      aria-current={activeSection === item.id ? "page" : undefined}
+                      className={`block rounded-sm px-3 py-2.5 text-sm ${activeSection === item.id ? "bg-accent-soft font-bold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
@@ -413,75 +461,99 @@ function Hero({ onResumeClick }: { onResumeClick: (event: React.MouseEvent<HTMLA
   );
 }
 
-function SectionHeading({ eyebrow, title, accent }: { eyebrow: string; title: string; accent?: string }) {
+function TechMarquee() {
+  const items = Array.from(new Set(skillGroups.flatMap((group) => group.items)));
   return (
-    <div className="mb-10 max-w-3xl">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">{eyebrow}</p>
-      <h2 className="text-3xl font-extrabold leading-tight text-foreground sm:text-4xl lg:text-5xl">
-        {title}{accent && <> <span className="text-accent">{accent}</span></>}
-      </h2>
-    </div>
+    <section className="tech-strip border-y border-border/70" aria-label="Technologies I work with">
+      <Marquee>
+        {items.map((item) => (
+          <span key={item} className="marquee-item">
+            <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
+            {item}
+          </span>
+        ))}
+      </Marquee>
+    </section>
   );
 }
+
+const impactStats = [
+  { value: 51, prefix: "", suffix: "", label: "REST endpoints shipped solo", note: "GSS platform, in 3 months" },
+  { value: 80, prefix: "~", suffix: "%", label: "Less reporting effort", note: "Automated dashboards" },
+  { value: 800, prefix: "<", suffix: "ms", label: "Dashboard query time", note: "Down from ~3 seconds" },
+  { value: 0, prefix: "", suffix: "", label: "Broken deployments", note: "CI/CD with release gate" },
+];
 
 function About() {
   return (
     <section id="about" className="section-tone py-20 sm:py-24" aria-labelledby="about-title">
       <div className="portfolio-wrap">
-        <div className="reveal grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">A little about me</p>
-            <h2 id="about-title" className="max-w-2xl text-3xl font-extrabold leading-tight text-foreground sm:text-4xl lg:text-5xl">
-              Building useful things, from <span className="text-accent">idea to impact.</span>
-            </h2>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              I&apos;m a Pune-based AI/ML Engineer and Full-Stack Developer with a B.E. in AI &amp; Data Science. I build production-grade web apps with .NET, React/Angular, and Azure—and apply machine learning, speech synthesis, and deep learning to real problems. I&apos;m currently freelancing and open to thoughtful collaborations.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-2" aria-label="Quick facts">
-              {["Pune, India", "Open to freelance", "Remote-friendly", "GATE 2026 Qualified"].map((fact) => (
-                <span key={fact} className="rounded-full bg-card px-3.5 py-2 text-xs font-semibold text-ink-soft shadow-sm sm:text-sm">{fact}</span>
-              ))}
-            </div>
-          </div>
+        <Reveal>
+          <p className="eyebrow">A little about me</p>
+        </Reveal>
+        <h2 id="about-title" className="max-w-3xl text-3xl font-extrabold leading-tight text-foreground sm:text-4xl lg:text-5xl">
+          <AnimatedWords text="Building useful things, from" />{" "}
+          <AnimatedWords text="idea to impact." className="text-accent" />
+        </h2>
 
-          <aside className="relative grid gap-4 sm:grid-cols-[0.8fr_1.2fr] sm:items-center" aria-labelledby="capabilities-title">
-            <div className="about-photo relative mx-auto aspect-[4/5] w-full max-w-56 overflow-hidden rounded-sm bg-accent-soft sm:mx-0">
-              <span className="absolute inset-x-4 bottom-4 top-4 rounded-[48%_48%_0_0] bg-accent/70" aria-hidden="true" />
-              <img src="Kushal_sathe.png" alt="Kushal Sathe" className="relative z-10 h-full w-full object-contain object-bottom" />
+        <Stagger className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4" stagger={0.07}>
+          {/* Bio */}
+          <StaggerItem className="col-span-2 lg:row-span-2">
+            <div className="bento-tile flex h-full flex-col p-6 sm:p-8">
+              <p className="bento-label">Who I am</p>
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                I&apos;m a Pune-based AI/ML Engineer and Full-Stack Developer with a B.E. in AI &amp; Data Science. I build production-grade web apps with .NET, React/Angular, and Azure—and apply machine learning, speech synthesis, and deep learning to real problems. I&apos;m currently freelancing and open to thoughtful collaborations.
+              </p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                {["Pune, India", "Open to freelance", "Remote-friendly", "GATE 2026 Qualified"].map((fact) => (
+                  <span key={fact} className="fact-pill rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft sm:text-sm">{fact}</span>
+                ))}
+              </div>
             </div>
-            <div className="min-w-0 border-l-2 border-accent pl-5 sm:pl-6">
-              <p className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-accent">What I can do for you</p>
-              <h3 id="capabilities-title" className="mb-4 text-xl font-bold text-foreground">From first sketch to launch.</h3>
-              <ul className="grid gap-3">
+          </StaggerItem>
+
+          {/* Stat tiles */}
+          {impactStats.map((stat) => (
+            <StaggerItem key={stat.label} className="col-span-1">
+              <div className="bento-tile flex h-full flex-col justify-between p-5 sm:p-6">
+                <div className="bento-stat"><Counter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} /></div>
+                <div className="mt-6">
+                  <p className="text-sm font-bold text-foreground">{stat.label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{stat.note}</p>
+                </div>
+              </div>
+            </StaggerItem>
+          ))}
+
+          {/* Capabilities */}
+          <StaggerItem className="col-span-2">
+            <aside className="bento-tile h-full p-6 sm:p-8" aria-labelledby="capabilities-title">
+              <p className="bento-label">What I can do for you</p>
+              <h3 id="capabilities-title" className="mt-3 text-xl font-bold text-foreground">From first sketch to launch.</h3>
+              <ul className="mt-5 grid gap-3">
                 {capabilities.map((capability) => (
                   <li key={capability} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
                     <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{capability}
                   </li>
                 ))}
               </ul>
-            </div>
-          </aside>
-        </div>
+            </aside>
+          </StaggerItem>
 
-        <div className="reveal mt-16 border-t border-border pt-10">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">My toolkit</p>
-              <h3 className="mt-2 text-2xl font-extrabold text-foreground">Skills &amp; technologies</h3>
-            </div>
-            <span className="hidden text-sm text-muted-foreground sm:block">A practical mix of engineering and applied ML</span>
-          </div>
-          <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map((group) => (
-              <div key={group.title}>
-                <h4 className="mb-3 text-sm font-bold text-foreground">{group.title}</h4>
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((skill) => <span key={skill} className="skill-chip rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground">{skill}</span>)}
+          {/* Skills */}
+          {skillGroups.map((group, i) => (
+            <StaggerItem key={group.title} className={i === skillGroups.length - 1 ? "col-span-2" : "col-span-2 sm:col-span-1"}>
+              <div className="bento-tile h-full p-5 sm:p-6">
+                <h4 className="bento-label">{group.title}</h4>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {group.items.map((skill) => (
+                    <span key={skill} className="skill-chip skill-chip-hover rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground">{skill}</span>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+            </StaggerItem>
+          ))}
+        </Stagger>
       </div>
     </section>
   );
@@ -491,33 +563,35 @@ function Services() {
   return (
     <section className="py-20 sm:py-24" aria-labelledby="services-title">
       <div className="portfolio-wrap">
-        <div className="reveal mb-9 flex flex-wrap items-end justify-between gap-5">
+        <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">How I can help</p>
+            <p className="eyebrow">How I can help</p>
             <h2 id="services-title" className="text-3xl font-extrabold text-foreground sm:text-4xl">Services built around outcomes.</h2>
           </div>
-          <Link to="/" hash="contact" className="inline-flex items-center gap-2 text-sm font-bold text-foreground hover:text-accent">
-            Start a project <ArrowRight className="size-4" aria-hidden="true" />
+          <Link to="/" hash="contact" className="group inline-flex items-center gap-2 text-sm font-bold text-foreground hover:text-accent">
+            Start a project <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        </Reveal>
+        <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.1}>
           {services.map((service) => {
             const Icon = serviceIcon[service.icon];
             return (
-              <article key={service.number} className="service-card reveal flex min-h-56 flex-col p-5 sm:p-6">
-                <div className="mb-6 flex items-center justify-between">
-                  <Icon className="size-7 text-accent" aria-hidden="true" />
-                  <span className="text-xs font-bold text-muted-foreground">{service.number}</span>
-                </div>
-                <h3 className="text-lg font-bold leading-snug text-foreground">{service.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
-                <Link to="/" hash="contact" className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold text-foreground hover:text-accent">
-                  Start a project <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </article>
+              <StaggerItem key={service.number} className="flex">
+                <TiltCard as="article" className="service-card group flex min-h-56 w-full flex-col p-5 sm:p-6">
+                  <div className="mb-6 flex items-center justify-between">
+                    <span className="icon-tile"><Icon className="size-6" aria-hidden="true" /></span>
+                    <span className="text-xs font-bold text-muted-foreground">{service.number}</span>
+                  </div>
+                  <h3 className="text-lg font-bold leading-snug text-foreground">{service.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
+                  <Link to="/" hash="contact" className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold text-foreground hover:text-accent">
+                    Start a project <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                  </Link>
+                </TiltCard>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
       </div>
     </section>
   );
@@ -535,88 +609,126 @@ function Projects({
   return (
     <section id="projects" className="section-tone py-20 sm:py-24" aria-labelledby="projects-title">
       <div className="portfolio-wrap">
-        <div className="reveal flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">Selected work</p>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal className="max-w-2xl">
+            <p className="eyebrow">Selected work</p>
             <h2 id="projects-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">Work that solves <span className="text-accent">real problems.</span></h2>
             <p className="mt-4 text-muted-foreground">A selection of products, platforms, and applied research.</p>
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-            {projectFilters.map((filter) => (
-              <Button
-                key={filter}
-                variant={activeFilter === filter ? "default" : "outline"}
-                size="sm"
-                aria-pressed={activeFilter === filter}
-                onClick={() => onFilterChange(filter)}
-                className="rounded-full px-4"
-              >
-                {filter}
-              </Button>
-            ))}
-          </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="flex flex-wrap gap-1 rounded-full border border-border bg-card/70 p-1" role="group" aria-label="Filter projects">
+              {projectFilters.map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  aria-pressed={activeFilter === filter}
+                  onClick={() => onFilterChange(filter)}
+                  className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors ${activeFilter === filter ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {activeFilter === filter && (
+                    <motion.span
+                      layoutId="filter-pill"
+                      className="absolute inset-0 rounded-full bg-primary"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{filter}</span>
+                </button>
+              ))}
+            </div>
+          </Reveal>
         </div>
 
-        <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => {
-            const Icon = projectIcon[project.icon];
-            return (
-              <article key={project.title} className="project-card reveal flex min-h-[26rem] flex-col p-5 sm:p-6" style={{ transitionDelay: `${Math.min(index, 3) * 60}ms` }}>
-                <div className="mb-6 flex items-start justify-between gap-4">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent-foreground"><Icon className="size-5" aria-hidden="true" /></span>
-                  <span className="rounded-full border border-border px-3 py-1 text-[0.68rem] font-bold text-muted-foreground">{project.category}</span>
-                </div>
-                <h3 className="text-xl font-bold leading-snug text-foreground">{project.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
-                <p className="mt-5 border-l-2 border-accent pl-3 text-sm font-semibold leading-relaxed text-foreground">{project.impact}</p>
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {project.technologies.map((technology) => <span key={technology} className="rounded-full bg-muted px-2.5 py-1 text-[0.68rem] font-medium text-muted-foreground">{technology}</span>)}
-                </div>
-                <div className="mt-auto flex items-center gap-2 pt-6">
-                  <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <a href={contact.github} target="_blank" rel="noreferrer" aria-label={`Open Kushal's GitHub profile for ${project.title}`}><Github aria-hidden="true" /> GitHub</a>
-                  </Button>
-                  <Button asChild variant="ghost" size="sm" className="rounded-full">
-                    <Link to="/" hash="contact">Live <ExternalLink aria-hidden="true" /></Link>
-                  </Button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <motion.div layout className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, index) => {
+              const Icon = projectIcon[project.icon];
+              return (
+                <motion.div
+                  layout
+                  key={project.title}
+                  initial={{ opacity: 0, scale: 0.94, y: 24 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.5, ease: EASE, delay: Math.min(index, 4) * 0.05 }}
+                  className="flex"
+                >
+                  <TiltCard as="article" tilt={4} className="project-card group flex min-h-[26rem] w-full flex-col overflow-hidden">
+                    <div className="project-visual">
+                      <span className="project-index">{String(index + 1).padStart(2, "0")}</span>
+                      <Icon className="project-visual-icon" aria-hidden="true" />
+                      <span className="rounded-full border border-border bg-card/80 px-3 py-1 text-[0.68rem] font-bold text-muted-foreground backdrop-blur">{project.category}</span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <h3 className="text-xl font-bold leading-snug text-foreground">{project.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
+                      <p className="mt-5 border-l-2 border-accent pl-3 text-sm font-semibold leading-relaxed text-foreground">{project.impact}</p>
+                      <div className="mt-5 flex flex-wrap gap-1.5">
+                        {project.technologies.map((technology) => <span key={technology} className="rounded-full bg-muted px-2.5 py-1 text-[0.68rem] font-medium text-muted-foreground">{technology}</span>)}
+                      </div>
+                      <div className="mt-auto flex items-center gap-2 pt-6">
+                        <Button asChild variant="outline" size="sm" className="rounded-full">
+                          <a href={contact.github} target="_blank" rel="noreferrer" aria-label={`Open Kushal's GitHub profile for ${project.title}`}><Github aria-hidden="true" /> GitHub</a>
+                        </Button>
+                        <Button asChild variant="ghost" size="sm" className="rounded-full">
+                          <Link to="/" hash="contact">Live <ExternalLink aria-hidden="true" /></Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </TiltCard>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
 }
 
 function Experience() {
+  const railRef = useRef<HTMLDivElement>(null);
+  const scaleY = useTimelineProgress(railRef);
   return (
     <section id="experience" className="py-20 sm:py-24" aria-labelledby="experience-title">
       <div className="portfolio-wrap">
-        <div className="reveal mb-11 max-w-2xl">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">Where I&apos;ve made a difference</p>
-          <h2 id="experience-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">Experience, grounded in <span className="text-accent">delivery.</span></h2>
-        </div>
-        <div className="timeline-rail relative ml-1 grid gap-9 pl-7 sm:gap-11">
+        <Reveal className="mb-11 max-w-2xl">
+          <p className="eyebrow">Where I&apos;ve made a difference</p>
+          <h2 id="experience-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">
+            <AnimatedWords text="Experience, grounded in" />{" "}
+            <AnimatedWords text="delivery." className="text-accent" />
+          </h2>
+        </Reveal>
+        <div ref={railRef} className="timeline-rail relative ml-1 grid gap-9 pl-7 sm:gap-11">
+          <motion.div aria-hidden="true" className="timeline-progress" style={{ scaleY }} />
           {experience.map((position) => (
-            <article key={position.company} className="reveal relative">
-              <span className="absolute -left-[1.95rem] top-1.5 size-3 rounded-full border-2 border-background bg-accent ring-4 ring-accent-soft" aria-hidden="true" />
-              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-                <div className="min-w-0">
-                  <h3 className="text-xl font-bold text-foreground">{position.role}</h3>
-                  <p className="mt-1 text-sm font-semibold text-ink-soft">{position.company}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{position.location}</p>
+            <Reveal key={position.company} as="article" className="relative">
+              <motion.span
+                className="absolute -left-[1.95rem] top-1.5 size-3 rounded-full border-2 border-background bg-accent ring-4 ring-accent-soft"
+                aria-hidden="true"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true, amount: 1 }}
+                transition={{ type: "spring", stiffness: 380, damping: 18 }}
+              />
+              <div className="exp-card rounded-sm p-1 sm:p-2">
+                <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-bold text-foreground">{position.role}</h3>
+                    <p className="mt-1 text-sm font-semibold text-ink-soft">{position.company}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{position.location}</p>
+                  </div>
+                  <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-accent">{position.dates}</span>
                 </div>
-                <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-foreground">{position.dates}</span>
+                <Stagger className="mt-5 grid gap-2.5 sm:grid-cols-2" stagger={0.07} delay={0.1}>
+                  {position.highlights.map((highlight) => (
+                    <StaggerItem key={highlight} className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{highlight}
+                    </StaggerItem>
+                  ))}
+                </Stagger>
               </div>
-              <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                {position.highlights.map((highlight) => (
-                  <li key={highlight} className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
-                    <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{highlight}
-                  </li>
-                ))}
-              </ul>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -628,28 +740,36 @@ function Research() {
   return (
     <section id="research" className="section-tone py-20 sm:py-24" aria-labelledby="research-title">
       <div className="portfolio-wrap">
-        <div className="reveal grid gap-8 lg:grid-cols-[0.55fr_1.45fr] lg:items-center">
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">Research &amp; publication</p>
+        <div className="grid gap-8 lg:grid-cols-[0.55fr_1.45fr] lg:items-center">
+          <Reveal>
+            <p className="eyebrow">Research &amp; publication</p>
             <h2 id="research-title" className="text-3xl font-extrabold text-foreground sm:text-4xl">Curiosity with <span className="text-accent">real-world reach.</span></h2>
-          </div>
-          <article className="relative overflow-hidden rounded-sm border border-border bg-card p-6 shadow-sm sm:p-8">
-            <div className="absolute right-0 top-0 h-28 w-28 rounded-bl-full bg-accent-soft" aria-hidden="true" />
-            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-foreground"><BookOpen className="size-5" aria-hidden="true" /></span>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">{research.publication}</p>
-                  <h3 className="mt-3 max-w-2xl text-xl font-bold leading-snug text-foreground sm:text-2xl">{research.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{research.date}</p>
-                  <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{research.summary}</p>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <TiltCard as="article" tilt={3} className="sheen-card relative overflow-hidden rounded-sm border border-border bg-card p-6 shadow-sm sm:p-8">
+              <motion.div
+                className="absolute right-0 top-0 h-28 w-28 rounded-bl-full bg-accent-soft"
+                aria-hidden="true"
+                animate={{ scale: [1, 1.12, 1] }}
+                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                style={{ originX: 1, originY: 0 }}
+              />
+              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex gap-4">
+                  <span className="icon-tile shrink-0"><BookOpen className="size-5" aria-hidden="true" /></span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">{research.publication}</p>
+                    <h3 className="mt-3 max-w-2xl text-xl font-bold leading-snug text-foreground sm:text-2xl">{research.title}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{research.date}</p>
+                    <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{research.summary}</p>
+                  </div>
                 </div>
+                <Button asChild variant="outline" className="group shrink-0 rounded-full border-accent">
+                  <a href="https://link.springer.com/" target="_blank" rel="noreferrer">Read Paper <ArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></a>
+                </Button>
               </div>
-              <Button asChild variant="outline" className="shrink-0 rounded-full border-accent">
-                <a href="https://link.springer.com/" target="_blank" rel="noreferrer">Read Paper <ArrowUpRight aria-hidden="true" /></a>
-              </Button>
-            </div>
-          </article>
+            </TiltCard>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -660,30 +780,35 @@ function Certifications() {
   return (
     <section id="certifications" className="py-20 sm:py-24" aria-labelledby="certifications-title">
       <div className="portfolio-wrap">
-        <div className="reveal mb-10 max-w-2xl">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">Learning &amp; milestones</p>
-          <h2 id="certifications-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">A foundation for <span className="text-accent">what&apos;s next.</span></h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal className="mb-10 max-w-2xl">
+          <p className="eyebrow">Learning &amp; milestones</p>
+          <h2 id="certifications-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">
+            <AnimatedWords text="A foundation for" />{" "}
+            <AnimatedWords text="what's next." className="text-accent" />
+          </h2>
+        </Reveal>
+        <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
           {certifications.map((certification, index) => (
-            <article key={certification} className="credential-card reveal flex min-h-24 items-start gap-3 p-4">
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-foreground">
-                {index === 0 ? <Award className="size-4" aria-hidden="true" /> : <BadgeCheck className="size-4" aria-hidden="true" />}
-              </span>
-              <h3 className="text-sm font-semibold leading-relaxed text-foreground">{certification}</h3>
-            </article>
+            <StaggerItem key={certification} className="flex">
+              <TiltCard as="article" tilt={5} className="credential-card flex min-h-24 w-full items-start gap-3 p-4">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                  {index === 0 ? <Award className="size-4" aria-hidden="true" /> : <BadgeCheck className="size-4" aria-hidden="true" />}
+                </span>
+                <h3 className="text-sm font-semibold leading-relaxed text-foreground">{certification}</h3>
+              </TiltCard>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
-        <article className="reveal mt-8 grid gap-5 border-t border-border pt-8 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent-foreground"><GraduationCap className="size-6" aria-hidden="true" /></span>
+        <Reveal as="article" className="mt-8 grid gap-5 border-t border-border pt-8 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+          <span className="icon-tile size-12"><GraduationCap className="size-6" aria-hidden="true" /></span>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Education</p>
             <h3 className="mt-1 text-lg font-bold text-foreground">{education.degree}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{education.institution} · {education.dates}</p>
           </div>
           <span className="text-sm font-bold text-foreground">{education.result}</span>
-        </article>
+        </Reveal>
       </div>
     </section>
   );
@@ -703,55 +828,79 @@ function ContactForm({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <section id="contact" className="contact-panel py-20 sm:py-24" aria-labelledby="contact-title">
-      <div className="portfolio-wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <div className="reveal">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-accent">Have a good challenge?</p>
-          <h2 id="contact-title" className="max-w-xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">Let&apos;s build something <span className="text-accent">intelligent</span> together.</h2>
-          <p className="mt-5 max-w-md leading-relaxed text-primary-foreground/75">Tell me what you&apos;re working on. I&apos;m available for freelance projects and remote collaboration.</p>
-          <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3.5 py-2 text-xs font-semibold">
-            <span className="status-pulse size-2 rounded-full bg-emerald-500" aria-hidden="true" />Available for freelance
-          </div>
-          <div className="mt-8 grid gap-4 text-sm">
-            <a href={`mailto:${contact.email}`} className="flex items-center gap-3 text-primary-foreground hover:text-accent"><Mail className="size-4 text-accent" aria-hidden="true" />{contact.email}</a>
-            <a href={contact.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-primary-foreground hover:text-accent"><Linkedin className="size-4 text-accent" aria-hidden="true" />LinkedIn <ArrowUpRight className="size-3.5" aria-hidden="true" /></a>
-            <a href={contact.github} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-primary-foreground hover:text-accent"><Github className="size-4 text-accent" aria-hidden="true" />GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" /></a>
-            <p className="flex items-center gap-3 text-primary-foreground/75"><MapPin className="size-4 text-accent" aria-hidden="true" />{contact.location}</p>
-          </div>
+    <section id="contact" className="contact-panel relative overflow-hidden py-20 sm:py-24" aria-labelledby="contact-title">
+      <motion.div
+        aria-hidden="true"
+        className="contact-orb contact-orb-a"
+        animate={{ x: [0, 40, -20, 0], y: [0, -30, 20, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="contact-orb contact-orb-b"
+        animate={{ x: [0, -50, 30, 0], y: [0, 30, -20, 0] }}
+        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <div className="portfolio-wrap relative z-10 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div>
+          <Reveal>
+            <p className="eyebrow">Have a good challenge?</p>
+          </Reveal>
+          <h2 id="contact-title" className="max-w-xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+            <AnimatedWords text="Let's build something" />{" "}
+            <AnimatedWords text="intelligent" className="text-accent" />{" "}
+            <AnimatedWords text="together." />
+          </h2>
+          <Reveal delay={0.1}>
+            <p className="mt-5 max-w-md leading-relaxed text-foreground/75">Tell me what you&apos;re working on. I&apos;m available for freelance projects and remote collaboration.</p>
+            <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-foreground/20 px-3.5 py-2 text-xs font-semibold">
+              <span className="status-pulse size-2 rounded-full bg-emerald-500" aria-hidden="true" />Available for freelance
+            </div>
+          </Reveal>
+          <Stagger className="mt-8 grid gap-4 text-sm" stagger={0.08} delay={0.2}>
+            <StaggerItem><a href={`mailto:${contact.email}`} className="contact-link"><Mail className="size-4 text-accent" aria-hidden="true" />{contact.email}</a></StaggerItem>
+            <StaggerItem><a href={contact.linkedin} target="_blank" rel="noreferrer" className="contact-link"><Linkedin className="size-4 text-accent" aria-hidden="true" />LinkedIn <ArrowUpRight className="size-3.5" aria-hidden="true" /></a></StaggerItem>
+            <StaggerItem><a href={contact.github} target="_blank" rel="noreferrer" className="contact-link"><Github className="size-4 text-accent" aria-hidden="true" />GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" /></a></StaggerItem>
+            <StaggerItem><p className="flex items-center gap-3 text-foreground/75"><MapPin className="size-4 text-accent" aria-hidden="true" />{contact.location}</p></StaggerItem>
+          </Stagger>
         </div>
 
-        <form className="reveal grid gap-4 rounded-sm bg-card p-5 text-card-foreground shadow-xl sm:grid-cols-2 sm:p-7" onSubmit={onSubmit}>
-          <div className="grid gap-2">
-            <label htmlFor="contact-name" className="text-xs font-bold text-foreground">Name</label>
-            <Input id="contact-name" name="name" autoComplete="name" placeholder="Your name" required className="h-11 rounded-sm bg-background" />
-          </div>
-          <div className="grid gap-2">
-            <label htmlFor="contact-email" className="text-xs font-bold text-foreground">Email</label>
-            <Input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required className="h-11 rounded-sm bg-background" />
-          </div>
-          <div className="grid gap-2">
-            <label htmlFor="project-type" className="text-xs font-bold text-foreground">Project type</label>
-            <Select value={projectType} onValueChange={onProjectTypeChange}>
-              <SelectTrigger id="project-type" aria-label="Project type" className="h-11 rounded-sm bg-background"><SelectValue placeholder="Choose a project type" /></SelectTrigger>
-              <SelectContent>{projectTypeOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2">
-            <label htmlFor="budget-range" className="text-xs font-bold text-foreground">Budget range</label>
-            <Select value={budget} onValueChange={onBudgetChange}>
-              <SelectTrigger id="budget-range" aria-label="Budget range" className="h-11 rounded-sm bg-background"><SelectValue placeholder="Choose a range" /></SelectTrigger>
-              <SelectContent>{budgetOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2 sm:col-span-2">
-            <label htmlFor="contact-message" className="text-xs font-bold text-foreground">Message</label>
-            <Textarea id="contact-message" name="message" placeholder="A little about your project..." required rows={5} className="resize-y rounded-sm bg-background" />
-          </div>
-          <div className="sm:col-span-2">
-            <Button type="submit" className="w-full rounded-full py-6 sm:w-auto sm:px-7">Prepare email <Send aria-hidden="true" /></Button>
-            <p className="mt-3 text-xs text-muted-foreground">Your email app opens with a ready-to-review draft; nothing is sent automatically.</p>
-          </div>
-        </form>
+        <Reveal delay={0.12}>
+          <form className="contact-form grid gap-4 rounded-sm bg-card p-5 text-card-foreground shadow-xl sm:grid-cols-2 sm:p-7" onSubmit={onSubmit}>
+            <div className="grid gap-2">
+              <label htmlFor="contact-name" className="text-xs font-bold text-foreground">Name</label>
+              <Input id="contact-name" name="name" autoComplete="name" placeholder="Your name" required className="h-11 rounded-sm bg-background" />
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor="contact-email" className="text-xs font-bold text-foreground">Email</label>
+              <Input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required className="h-11 rounded-sm bg-background" />
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor="project-type" className="text-xs font-bold text-foreground">Project type</label>
+              <Select value={projectType} onValueChange={onProjectTypeChange}>
+                <SelectTrigger id="project-type" aria-label="Project type" className="h-11 rounded-sm bg-background"><SelectValue placeholder="Choose a project type" /></SelectTrigger>
+                <SelectContent>{projectTypeOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor="budget-range" className="text-xs font-bold text-foreground">Budget range</label>
+              <Select value={budget} onValueChange={onBudgetChange}>
+                <SelectTrigger id="budget-range" aria-label="Budget range" className="h-11 rounded-sm bg-background"><SelectValue placeholder="Choose a range" /></SelectTrigger>
+                <SelectContent>{budgetOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2 sm:col-span-2">
+              <label htmlFor="contact-message" className="text-xs font-bold text-foreground">Message</label>
+              <Textarea id="contact-message" name="message" placeholder="A little about your project..." required rows={5} className="resize-y rounded-sm bg-background" />
+            </div>
+            <div className="sm:col-span-2">
+              <Magnetic strength={0.2} className="w-full sm:w-auto">
+                <Button type="submit" className="w-full rounded-full py-6 sm:w-auto sm:px-7">Prepare email <Send aria-hidden="true" /></Button>
+              </Magnetic>
+              <p className="mt-3 text-xs text-muted-foreground">Your email app opens with a ready-to-review draft; nothing is sent automatically.</p>
+            </div>
+          </form>
+        </Reveal>
       </div>
     </section>
   );
@@ -759,33 +908,38 @@ function ContactForm({
 
 function Footer() {
   return (
-    <footer className="bg-primary py-8 text-primary-foreground">
+    <footer className="bg-deep py-8 text-foreground">
       <div className="portfolio-wrap flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="text-2xl font-extrabold"><span>K</span><span className="text-accent">S</span></span>
-          <span className="h-7 w-px bg-primary-foreground/25" aria-hidden="true" />
+          <span className="h-7 w-px bg-foreground/25" aria-hidden="true" />
           <div>
             <p className="text-sm font-bold">Kushal Sathe</p>
-            <p className="text-xs text-primary-foreground/65">Turning ideas into intelligent digital solutions.</p>
+            <p className="text-xs text-foreground/65">Turning ideas into intelligent digital solutions.</p>
           </div>
         </div>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75" aria-label="Footer navigation">
+        <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-foreground/75" aria-label="Footer navigation">
           {[navigation[1], navigation[2], navigation[4], navigation[6]].map((item) => (
             <Link key={item.id} to="/" hash={item.id} className="hover:text-accent">{item.label}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:text-accent" aria-label="Kushal on LinkedIn">
+          <Button asChild variant="ghost" size="icon" className="text-foreground hover:text-accent" aria-label="Kushal on LinkedIn">
             <a href={contact.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /></a>
           </Button>
-          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:text-accent" aria-label="Kushal on GitHub">
+          <Button asChild variant="ghost" size="icon" className="text-foreground hover:text-accent" aria-label="Kushal on GitHub">
             <a href={contact.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /></a>
           </Button>
-          <Button asChild variant="ghost" size="icon" className="text-primary-foreground hover:text-accent" aria-label="Email Kushal">
+          <Button asChild variant="ghost" size="icon" className="text-foreground hover:text-accent" aria-label="Email Kushal">
             <a href={`mailto:${contact.email}`}><Mail aria-hidden="true" /></a>
           </Button>
+          <Magnetic strength={0.35}>
+            <Button type="button" variant="outline" size="icon" onClick={scrollToTop} className="rounded-full border-foreground/25 bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Back to top">
+              <ArrowUp aria-hidden="true" />
+            </Button>
+          </Magnetic>
         </div>
-        <p className="text-xs text-primary-foreground/60">© 2026 Kushal Sathe</p>
+        <p className="text-xs text-foreground/60">© 2026 Kushal Sathe</p>
       </div>
     </footer>
   );
