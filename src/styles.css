@@ -78,9 +78,11 @@
 
 @theme inline {
   --color-deep: var(--deep);
+  --color-on-soft: var(--on-soft);
 }
 
-:root {
+:root,
+.theme-dark {
   --radius: 0.6rem;
   --background: oklch(0.145 0.016 267);
   --foreground: oklch(0.97 0.01 78);
@@ -118,8 +120,103 @@
   --accent-soft: oklch(0.3 0.07 62);
   --ink-soft: oklch(0.84 0.015 78);
   --deep: oklch(0.105 0.014 267);
+  --on-soft: var(--accent);
   color-scheme: dark;
 }
+
+/* ---------------------------- LIGHT THEME ---------------------------- */
+html[data-theme="light"] {
+  --radius: 0.45rem;
+  --background: oklch(0.972 0.017 78);
+  --foreground: oklch(0.17 0.025 267);
+  --card: oklch(0.995 0.004 82);
+  --card-foreground: oklch(0.17 0.025 267);
+  --popover: oklch(0.995 0.004 82);
+  --popover-foreground: oklch(0.17 0.025 267);
+  --primary: oklch(0.16 0.018 267);
+  --primary-foreground: oklch(0.99 0.004 82);
+  --secondary: oklch(0.949 0.022 78);
+  --secondary-foreground: oklch(0.2 0.022 267);
+  --muted: oklch(0.949 0.022 78);
+  --muted-foreground: oklch(0.49 0.019 267);
+  --accent: oklch(0.75 0.19 58);
+  --accent-foreground: oklch(0.16 0.018 267);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.88 0.018 76);
+  --input: oklch(0.88 0.018 76);
+  --ring: oklch(0.75 0.19 58);
+  --sidebar: oklch(0.995 0.004 82);
+  --sidebar-foreground: oklch(0.17 0.025 267);
+  --sidebar-primary: oklch(0.16 0.018 267);
+  --sidebar-primary-foreground: oklch(0.99 0.004 82);
+  --sidebar-accent: oklch(0.949 0.022 78);
+  --sidebar-accent-foreground: oklch(0.2 0.022 267);
+  --sidebar-border: oklch(0.88 0.018 76);
+  --sidebar-ring: oklch(0.75 0.19 58);
+  --surface-warm: oklch(0.956 0.026 77);
+  --accent-soft: oklch(0.91 0.065 71);
+  --ink-soft: oklch(0.34 0.022 267);
+  --deep: oklch(0.16 0.018 267);
+  --on-soft: var(--foreground);
+  color-scheme: light;
+}
+
+/* light-theme overrides for things hard-coded for dark */
+html[data-theme="light"] .hero-bg::before { filter: blur(3px) saturate(1.05); }
+html[data-theme="light"] .hero-bg::after {
+  background: linear-gradient(90deg,
+    var(--background) 0%,
+    var(--background) 22%,
+    color-mix(in oklab, var(--background) 78%, transparent) 36%,
+    color-mix(in oklab, var(--background) 25%, transparent) 56%,
+    transparent 74%);
+}
+html[data-theme="light"] .hero-blob {
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in oklab, #fff 35%, transparent),
+    color-mix(in oklab, var(--foreground) 12%, transparent));
+}
+html[data-theme="light"] .hero-blob::before {
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in oklab, #fff 22%, transparent),
+    color-mix(in oklab, #fff 6%, transparent));
+}
+html[data-theme="light"] .hero-blob::after {
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in oklab, #fff 38%, transparent),
+    color-mix(in oklab, #fff 10%, transparent));
+  box-shadow: inset 0 0 2rem color-mix(in oklab, #fff 25%, transparent);
+}
+html[data-theme="light"] .hero-portrait {
+  filter: drop-shadow(0 1rem 2rem color-mix(in oklab, var(--foreground) 14%, transparent));
+}
+html[data-theme="light"] .cursor-glow { mix-blend-mode: multiply; }
+html[data-theme="light"] .bento-tile,
+html[data-theme="light"] .project-card,
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .credential-card {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1.2rem 2.4rem -1.8rem color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+html[data-theme="light"] .sheen-card::after {
+  background: linear-gradient(110deg, transparent 35%, color-mix(in oklab, #fff 55%, transparent) 50%, transparent 65%);
+}
+
+/* theme toggle */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  color: var(--foreground);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
 .dark {
   --background: oklch(0.16 0.018 267);
@@ -605,7 +702,7 @@ html {
   justify-content: center;
   border-radius: 9999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--on-soft);
   transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 300ms ease;
 }
 .group:hover .icon-tile {
@@ -828,4 +925,11 @@ html {
   .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; }
   .cursor-glow { display: none; }
+}
+
+/* smooth colour crossfade while toggling theme */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease !important;
 }

@@ -24,6 +24,8 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
+  Sun,
   Rocket,
   Send,
   Server,
@@ -268,6 +270,39 @@ export function PortfolioPage() {
   );
 }
 
+function ThemeToggle() {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    setLight(document.documentElement.getAttribute("data-theme") === "light");
+  }, []);
+  const toggle = () => {
+    const next = !light;
+    setLight(next);
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
+    if (next) root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    try { localStorage.setItem("theme", next ? "light" : "dark"); } catch { /* storage unavailable */ }
+    window.setTimeout(() => root.classList.remove("theme-switching"), 350);
+  };
+  return (
+    <button type="button" onClick={toggle} className="theme-toggle" aria-label={light ? "Switch to dark theme" : "Switch to light theme"} aria-pressed={light}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={light ? "sun" : "moon"}
+          initial={{ opacity: 0, rotate: -70, scale: 0.6 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 70, scale: 0.6 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          className="flex"
+        >
+          {light ? <Sun className="size-[1.15rem]" aria-hidden="true" /> : <Moon className="size-[1.15rem]" aria-hidden="true" />}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
 function Navbar({
   activeSection,
   menuOpen,
@@ -315,6 +350,7 @@ function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <div className="hidden xl:block">
             <Magnetic strength={0.25}>
               <Button asChild variant="outline" className="rounded-full border-accent px-5 text-foreground hover:bg-accent hover:text-accent-foreground">
@@ -718,7 +754,7 @@ function Experience() {
                     <p className="mt-1 text-sm font-semibold text-ink-soft">{position.company}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{position.location}</p>
                   </div>
-                  <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-accent">{position.dates}</span>
+                  <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-on-soft">{position.dates}</span>
                 </div>
                 <Stagger className="mt-5 grid gap-2.5 sm:grid-cols-2" stagger={0.07} delay={0.1}>
                   {position.highlights.map((highlight) => (
@@ -791,7 +827,7 @@ function Certifications() {
           {certifications.map((certification, index) => (
             <StaggerItem key={certification} className="flex">
               <TiltCard as="article" tilt={5} className="credential-card flex min-h-24 w-full items-start gap-3 p-4">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-on-soft">
                   {index === 0 ? <Award className="size-4" aria-hidden="true" /> : <BadgeCheck className="size-4" aria-hidden="true" />}
                 </span>
                 <h3 className="text-sm font-semibold leading-relaxed text-foreground">{certification}</h3>
@@ -828,7 +864,7 @@ function ContactForm({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <section id="contact" className="contact-panel relative overflow-hidden py-20 sm:py-24" aria-labelledby="contact-title">
+    <section id="contact" className="theme-dark contact-panel relative overflow-hidden py-20 sm:py-24" aria-labelledby="contact-title">
       <motion.div
         aria-hidden="true"
         className="contact-orb contact-orb-a"
@@ -908,7 +944,7 @@ function ContactForm({
 
 function Footer() {
   return (
-    <footer className="bg-deep py-8 text-foreground">
+    <footer className="theme-dark bg-deep py-8 text-foreground">
       <div className="portfolio-wrap flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="text-2xl font-extrabold"><span>K</span><span className="text-accent">S</span></span>
