@@ -1,24 +1,13 @@
-# Pixel Perfect Replica
+# Kushal Sathe — Portfolio
 
-Implement exactly the screenshot and nothing else
+Personal portfolio website for Kushal Sathe, AI/ML Engineer & Full-Stack Developer.
 
-This project was built with [Lovable](https://lovable.dev).
+Built with React, TanStack Start, Tailwind CSS and Framer Motion.
 
-## Build with Lovable
+## Getting started
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2de0ff0c-6db4-4ee1-aa76-7ae59dc36dd0).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+npm install
+npm run dev      # start the dev server
+npm run build    # production build
 ```
