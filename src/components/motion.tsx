@@ -446,3 +446,135 @@ export function useTimelineProgress(ref: React.RefObject<HTMLElement | null>) {
   const scaleY = useTransform(smooth, [0, 1], [0, 1]);
   return scaleY;
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Scroll-scrubbed statement text (words light up as you scroll)       */
+/* ------------------------------------------------------------------ */
+
+function ScrubWord({ word, progress, range }: { word: string; progress: import("framer-motion").MotionValue<number>; range: [number, number] }) {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  return <motion.span style={{ opacity }} className="mr-[0.26em] inline-block">{word}</motion.span>;
+}
+
+export function ScrubText({ text, className }: { text: string; className?: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.88", "end 0.55"] });
+  const words = text.split(" ");
+  if (reduce) return <p className={className}>{text}</p>;
+  return (
+    <p ref={ref} className={className} aria-label={text}>
+      {words.map((word, i) => (
+        <ScrubWord key={`${word}-${i}`} word={word} progress={scrollYProgress} range={[i / words.length, Math.min(1, (i + 1.6) / words.length)]} />
+      ))}
+    </p>
+  );
+}
+
+/* Fades + lifts the hero copy as the page scrolls away from it. */
+export function HeroScrollFx() {
+  const { scrollY } = useScroll();
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".hero-copy");
+    if (!el) return;
+    return scrollY.on("change", (v) => {
+      const p = Math.min(1, Math.max(0, v / 650));
+      el.style.setProperty("--hero-fade", String(1 - p * 0.85));
+      el.style.translate = `0 ${p * 70}px`;
+    });
+  }, [scrollY]);
+  return null;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Pointer + scroll effects: tile spotlight, hero parallax, scroll var */
+/* ------------------------------------------------------------------ */
+
+const FX_TILES = ".bento-tile, .credential-card, .glass-panel";
+
+export function PointerFx() {
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const root = document.documentElement;
+    let raf = 0;
+    let lastEvent: PointerEvent | null = null;
+
+    const apply = () => {
+      raf = 0;
+      const event = lastEvent;
+      if (!event) return;
+      const target = event.target as Element | null;
+      const tile = target?.closest?.<HTMLElement>(FX_TILES);
+      if (tile) {
+        const rect = tile.getBoundingClientRect();
+        tile.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        tile.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      }
+      const hero = document.querySelector<HTMLElement>(".hero-stage");
+      if (hero) {
+        const r = hero.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          hero.style.setProperty("--px", String(((event.clientX / window.innerWidth) * 2 - 1).toFixed(3)));
+          hero.style.setProperty("--py", String(((event.clientY / window.innerHeight) * 2 - 1).toFixed(3)));
+        }
+      }
+    };
+    const onMove = (event: PointerEvent) => {
+      lastEvent = event;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const onScroll = () => root.style.setProperty("--scroll", String(window.scrollY));
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (fine && !reduce) window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return null;
+}
+
+/* A small ring that trails the pointer and swells over interactive things. */
+export function CursorRing() {
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  const sx = useSpring(x, { stiffness: 480, damping: 36, mass: 0.35 });
+  const sy = useSpring(y, { stiffness: 480, damping: 36, mass: 0.35 });
+  const [enabled, setEnabled] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [down, setDown] = useState(false);
+
+  useEffect(() => {
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduce) return;
+    setEnabled(true);
+    const move = (event: PointerEvent) => {
+      x.set(event.clientX);
+      y.set(event.clientY);
+      const t = event.target as Element | null;
+      setHover(Boolean(t?.closest?.("a, button, [role='button'], input, textarea, select, label")));
+    };
+    const dn = () => setDown(true);
+    const up = () => setDown(false);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", dn);
+    window.addEventListener("pointerup", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", dn);
+      window.removeEventListener("pointerup", up);
+    };
+  }, [x, y]);
+
+  if (!enabled) return null;
+  return (
+    <motion.div aria-hidden="true" className={`cursor-ring ${hover ? "is-hover" : ""} ${down ? "is-down" : ""}`} style={{ x: sx, y: sy }} />
+  );
+}

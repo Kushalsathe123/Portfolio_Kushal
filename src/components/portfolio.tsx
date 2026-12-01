@@ -50,6 +50,11 @@ import {
   TiltCard,
   scrollToTop,
   useTimelineProgress,
+  ScrubText,
+  HeroScrollFx,
+  PointerFx,
+  scrollToId,
+  CursorRing,
 } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -249,6 +254,9 @@ export function PortfolioPage() {
       <SmoothScroll />
       <ScrollProgress />
       <CursorGlow />
+      <HeroScrollFx />
+      <PointerFx />
+      <CursorRing />
       <Navbar activeSection={activeSection} menuOpen={mobileMenuOpen} onMenuToggle={() => setMobileMenuOpen((open) => !open)} onNavigate={() => setMobileMenuOpen(false)} />
       <Hero onResumeClick={handleResumeClick} />
       <TechMarquee />
@@ -319,8 +327,8 @@ function Navbar({
   useMotionValueEvent(scrollY, "change", (value) => setScrolled(value > 24));
 
   return (
-    <header className={`portfolio-nav sticky top-0 z-50 border-b border-border/70 ${scrolled ? "is-scrolled" : ""}`}>
-      <div className={`portfolio-wrap relative flex min-h-16 items-center justify-between gap-4 transition-[padding] duration-300 ${scrolled ? "py-1.5" : "py-3"}`}>
+    <header className={`portfolio-nav sticky top-0 z-50 ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="nav-pill relative flex min-h-14 items-center justify-between gap-4">
         <Link to="/" hash="home" onClick={onNavigate} className="flex shrink-0 items-center gap-3 text-foreground" aria-label="Kushal Sathe home">
           <span className="text-3xl font-extrabold leading-none"><span>K</span><span className="text-accent">S</span></span>
           <span className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
@@ -379,7 +387,7 @@ function Navbar({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25, ease: EASE }}
-              className="absolute inset-x-0 top-full border-b border-border bg-background px-4 py-4 shadow-lg xl:hidden"
+              className="absolute inset-x-0 top-full mt-2 rounded-3xl border border-border bg-background/95 px-4 py-4 shadow-2xl backdrop-blur-xl xl:hidden"
               aria-label="Mobile navigation"
             >
               <div className="grid gap-1">
@@ -491,8 +499,23 @@ function Hero({ onResumeClick }: { onResumeClick: (event: React.MouseEvent<HTMLA
           </svg>
           <div className="hero-dots" />
           <img src="Kushal_sathe.png" alt="" className="hero-portrait" />
+          <div className="hero-float hero-float-a">
+            <span className="hero-float-k">51</span>
+            <span className="hero-float-t">REST endpoints<br />shipped solo</span>
+          </div>
+          <div className="hero-float hero-float-b">
+            <span className="hero-float-dot" />
+            <span className="hero-float-t"><b>AI/ML</b> · .NET · Azure</span>
+          </div>
+          <div className="hero-float hero-float-c">
+            <span className="hero-float-k">&lt;800ms</span>
+            <span className="hero-float-t">dashboard queries</span>
+          </div>
         </div>
       </div>
+      <a href="#about" className="scroll-cue" aria-label="Scroll to About" onClick={(e) => { e.preventDefault(); scrollToId("about"); }}>
+        <span className="scroll-cue-mouse"><span /></span>
+      </a>
     </section>
   );
 }
@@ -524,25 +547,31 @@ function About() {
   return (
     <section id="about" className="section-tone py-20 sm:py-24" aria-labelledby="about-title">
       <div className="portfolio-wrap">
-        <Reveal>
-          <p className="eyebrow">A little about me</p>
-        </Reveal>
-        <h2 id="about-title" className="max-w-3xl text-3xl font-extrabold leading-tight text-foreground sm:text-4xl lg:text-5xl">
-          <AnimatedWords text="Building useful things, from" />{" "}
-          <AnimatedWords text="idea to impact." className="text-accent" />
-        </h2>
+        <div className="sec-head">
+          <Reveal>
+            <p className="eyebrow">A little about me</p>
+          </Reveal>
+          <h2 id="about-title" className="sec-title">
+            <AnimatedWords text="Building useful things," />{" "}
+            <AnimatedWords text="from idea to impact." className="text-gradient" />
+          </h2>
+        </div>
+
+        <ScrubText
+          className="statement mx-auto mt-14 max-w-5xl text-center"
+          text="I'm a Pune-based AI/ML Engineer and Full-Stack Developer with a B.E. in AI & Data Science. I build production-grade web apps with .NET, React/Angular, and Azure—and apply machine learning, speech synthesis, and deep learning to real problems. Currently freelancing and open to thoughtful collaborations."
+        />
 
         <Stagger className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4" stagger={0.07}>
           {/* Bio */}
           <StaggerItem className="col-span-2 lg:row-span-2">
-            <div className="bento-tile flex h-full flex-col p-6 sm:p-8">
-              <p className="bento-label">Who I am</p>
-              <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                I&apos;m a Pune-based AI/ML Engineer and Full-Stack Developer with a B.E. in AI &amp; Data Science. I build production-grade web apps with .NET, React/Angular, and Azure—and apply machine learning, speech synthesis, and deep learning to real problems. I&apos;m currently freelancing and open to thoughtful collaborations.
-              </p>
-              <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                {["Pune, India", "Open to freelance", "Remote-friendly", "GATE 2026 Qualified"].map((fact) => (
-                  <span key={fact} className="fact-pill rounded-full px-3.5 py-2 text-xs font-semibold text-ink-soft sm:text-sm">{fact}</span>
+            <div className="bento-tile flex h-full flex-col p-7 sm:p-9">
+              <p className="bento-label">Based in</p>
+              <p className="mt-3 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Pune, <span className="text-gradient">India.</span></p>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">Working with clients remotely, across time zones, with clear communication and steady delivery.</p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-8">
+                {["Open to freelance", "Remote-friendly", "GATE 2026 Qualified"].map((fact) => (
+                  <span key={fact} className="fact-pill rounded-full px-4 py-2 text-xs font-semibold text-ink-soft sm:text-sm">{fact}</span>
                 ))}
               </div>
             </div>
@@ -562,7 +591,7 @@ function About() {
           ))}
 
           {/* Capabilities */}
-          <StaggerItem className="col-span-2">
+          <StaggerItem className="col-span-2 lg:row-span-2">
             <aside className="bento-tile h-full p-6 sm:p-8" aria-labelledby="capabilities-title">
               <p className="bento-label">What I can do for you</p>
               <h3 id="capabilities-title" className="mt-3 text-xl font-bold text-foreground">From first sketch to launch.</h3>
@@ -578,7 +607,7 @@ function About() {
 
           {/* Skills */}
           {skillGroups.map((group, i) => (
-            <StaggerItem key={group.title} className={i === skillGroups.length - 1 ? "col-span-2" : "col-span-2 sm:col-span-1"}>
+            <StaggerItem key={group.title} className={i === skillGroups.length - 1 ? "col-span-2 lg:col-span-4" : "col-span-2 sm:col-span-1"}>
               <div className="bento-tile h-full p-5 sm:p-6">
                 <h4 className="bento-label">{group.title}</h4>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -599,12 +628,10 @@ function Services() {
   return (
     <section className="py-20 sm:py-24" aria-labelledby="services-title">
       <div className="portfolio-wrap">
-        <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className="eyebrow">How I can help</p>
-            <h2 id="services-title" className="text-3xl font-extrabold text-foreground sm:text-4xl">Services built around outcomes.</h2>
-          </div>
-          <Link to="/" hash="contact" className="group inline-flex items-center gap-2 text-sm font-bold text-foreground hover:text-accent">
+        <Reveal className="sec-head">
+          <p className="eyebrow">How I can help</p>
+          <h2 id="services-title" className="sec-title">Services built <span className="text-gradient">around outcomes.</span></h2>
+          <Link to="/" hash="contact" className="learn-more group">
             Start a project <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
         </Reveal>
@@ -645,14 +672,14 @@ function Projects({
   return (
     <section id="projects" className="section-tone py-20 sm:py-24" aria-labelledby="projects-title">
       <div className="portfolio-wrap">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal className="max-w-2xl">
+        <div className="flex flex-col items-center">
+          <Reveal className="sec-head">
             <p className="eyebrow">Selected work</p>
-            <h2 id="projects-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">Work that solves <span className="text-accent">real problems.</span></h2>
-            <p className="mt-4 text-muted-foreground">A selection of products, platforms, and applied research.</p>
+            <h2 id="projects-title" className="sec-title">Work that solves <span className="text-gradient">real problems.</span></h2>
+            <p className="sec-lede">A selection of products, platforms, and applied research.</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="flex flex-wrap gap-1 rounded-full border border-border bg-card/70 p-1" role="group" aria-label="Filter projects">
+            <div className="flex flex-wrap justify-center gap-1 rounded-full border border-border bg-card/70 p-1" role="group" aria-label="Filter projects">
               {projectFilters.map((filter) => (
                 <button
                   key={filter}
@@ -675,7 +702,7 @@ function Projects({
           </Reveal>
         </div>
 
-        <motion.div layout className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, index) => {
               const Icon = projectIcon[project.icon];
@@ -728,13 +755,13 @@ function Experience() {
   return (
     <section id="experience" className="py-20 sm:py-24" aria-labelledby="experience-title">
       <div className="portfolio-wrap">
-        <Reveal className="mb-11 max-w-2xl">
-          <p className="eyebrow">Where I&apos;ve made a difference</p>
-          <h2 id="experience-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">
+        <div className="sec-head">
+          <Reveal><p className="eyebrow">Where I&apos;ve made a difference</p></Reveal>
+          <h2 id="experience-title" className="sec-title">
             <AnimatedWords text="Experience, grounded in" />{" "}
-            <AnimatedWords text="delivery." className="text-accent" />
+            <AnimatedWords text="delivery." className="text-gradient" />
           </h2>
-        </Reveal>
+        </div>
         <div ref={railRef} className="timeline-rail relative ml-1 grid gap-9 pl-7 sm:gap-11">
           <motion.div aria-hidden="true" className="timeline-progress" style={{ scaleY }} />
           {experience.map((position) => (
@@ -747,7 +774,7 @@ function Experience() {
                 viewport={{ once: true, amount: 1 }}
                 transition={{ type: "spring", stiffness: 380, damping: 18 }}
               />
-              <div className="exp-card rounded-sm p-1 sm:p-2">
+              <div className="exp-card bento-tile p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                   <div className="min-w-0">
                     <h3 className="text-xl font-bold text-foreground">{position.role}</h3>
@@ -779,10 +806,10 @@ function Research() {
         <div className="grid gap-8 lg:grid-cols-[0.55fr_1.45fr] lg:items-center">
           <Reveal>
             <p className="eyebrow">Research &amp; publication</p>
-            <h2 id="research-title" className="text-3xl font-extrabold text-foreground sm:text-4xl">Curiosity with <span className="text-accent">real-world reach.</span></h2>
+            <h2 id="research-title" className="sec-title sec-title--sm">Curiosity with <span className="text-gradient">real-world reach.</span></h2>
           </Reveal>
           <Reveal delay={0.12}>
-            <TiltCard as="article" tilt={3} className="sheen-card relative overflow-hidden rounded-sm border border-border bg-card p-6 shadow-sm sm:p-8">
+            <TiltCard as="article" tilt={3} className="sheen-card relative overflow-hidden rounded-[2rem] border border-border bg-card p-7 shadow-sm sm:p-10">
               <motion.div
                 className="absolute right-0 top-0 h-28 w-28 rounded-bl-full bg-accent-soft"
                 aria-hidden="true"
@@ -816,13 +843,13 @@ function Certifications() {
   return (
     <section id="certifications" className="py-20 sm:py-24" aria-labelledby="certifications-title">
       <div className="portfolio-wrap">
-        <Reveal className="mb-10 max-w-2xl">
-          <p className="eyebrow">Learning &amp; milestones</p>
-          <h2 id="certifications-title" className="text-3xl font-extrabold text-foreground sm:text-4xl lg:text-5xl">
+        <div className="sec-head">
+          <Reveal><p className="eyebrow">Learning &amp; milestones</p></Reveal>
+          <h2 id="certifications-title" className="sec-title">
             <AnimatedWords text="A foundation for" />{" "}
-            <AnimatedWords text="what's next." className="text-accent" />
+            <AnimatedWords text="what's next." className="text-gradient" />
           </h2>
-        </Reveal>
+        </div>
         <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
           {certifications.map((certification, index) => (
             <StaggerItem key={certification} className="flex">
@@ -882,9 +909,9 @@ function ContactForm({
           <Reveal>
             <p className="eyebrow">Have a good challenge?</p>
           </Reveal>
-          <h2 id="contact-title" className="max-w-xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+          <h2 id="contact-title" className="sec-title sec-title--left sec-title--sm">
             <AnimatedWords text="Let's build something" />{" "}
-            <AnimatedWords text="intelligent" className="text-accent" />{" "}
+            <AnimatedWords text="intelligent" className="text-gradient" />{" "}
             <AnimatedWords text="together." />
           </h2>
           <Reveal delay={0.1}>
